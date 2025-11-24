@@ -1,0 +1,34 @@
+{
+  "src/slack_archiver/outputs/*.py": {
+    "alternate": "tests/outputs/test_{}.py",
+    "type": "source"
+  },
+  "tests/outputs/test_*.py": {
+    "alternate": "src/slack_archiver/outputs/{}.py",
+    "type": "test"
+  },
+  "src/slack_archiver/filters/*.py": {
+    "alternate": "tests/filters/test_{}.py",
+    "type": "source"
+  },
+  "tests/filters/test_*.py": {
+    "alternate": "src/slack_archiver/filters/{}.py",
+    "type": "test"
+  },
+  "src/slack_archiver/resolvers/*.py": {
+    "alternate": "tests/resolvers/test_{}.py",
+    "type": "source"
+  },
+  "tests/resolvers/test_*.py": {
+    "alternate": "src/slack_archiver/resolvers/{}.py",
+    "type": "test"
+  },
+  "src/slack_archiver/events/*.py": {
+    "alternate": "tests/events/test_{}.py",
+    "type": "source"
+  },
+  "tests/events/test_*.py": {
+    "alternate": "src/slack_archiver/events/{}.py",
+    "type": "test"
+  }
+}

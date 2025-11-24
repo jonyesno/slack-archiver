@@ -1,31 +1,10 @@
-"""tests for slack id resolution and caching."""
+"""tests for slack resolver."""
 
 from unittest.mock import Mock
 
 import pytest
 
-from slack_archiver.resolvers.cache import Cache
 from slack_archiver.resolvers.slack_resolver import SlackResolver
-
-
-class TestCache:
-    """tests for the cache class."""
-
-    def test_cache_get_set(self) -> None:
-        """test basic cache get and set operations."""
-        # todo: implement this test
-        # hint: create a Cache, set a value, then get it back
-        pass
-
-    def test_cache_miss(self) -> None:
-        """test that cache returns none for missing keys."""
-        # todo: implement this test
-        pass
-
-    def test_cache_clear(self) -> None:
-        """test that clear removes all items from cache."""
-        # todo: implement this test
-        pass
 
 
 class TestSlackResolver:
