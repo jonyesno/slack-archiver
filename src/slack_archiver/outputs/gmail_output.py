@@ -3,7 +3,7 @@
 from typing import Any
 
 from slack_archiver.outputs.base import OutputHandler
-
+from slack_archiver.models import ProcessedMessage
 
 class GmailOutput(OutputHandler):
     """outputs processed messages via gmail smtp with oauth authentication."""
@@ -17,7 +17,7 @@ class GmailOutput(OutputHandler):
         self.recipient_email = recipient_email
         # todo: initialize gmail oauth credentials and smtp client
 
-    def send(self, message: dict[str, Any]) -> None:
+    def send(self, message: ProcessedMessage) -> None:
         """send the message via gmail smtp.
 
         args:

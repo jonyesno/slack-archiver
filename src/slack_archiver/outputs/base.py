@@ -1,6 +1,7 @@
 """abstract base class for output handlers."""
 
 from abc import ABC, abstractmethod
+from slack_archiver.models import ProcessedMessage
 from typing import Any
 
 
@@ -12,7 +13,7 @@ class OutputHandler(ABC):
     """
 
     @abstractmethod
-    def send(self, message: dict[str, Any]) -> None:
+    def send(self, message: ProcessedMessage) -> None:
         """send a processed message to the output destination.
 
         args:
@@ -22,4 +23,4 @@ class OutputHandler(ABC):
                 - timestamp: formatted timestamp
                 - text: original message text
         """
-        pass
+        ...
