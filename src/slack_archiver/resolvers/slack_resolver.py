@@ -30,10 +30,14 @@ class SlackResolver:
         returns:
             user's real name or display name
         """
-        # todo: implement user resolution
-        # hint: check cache first, then call client.users_info() if needed
-        # store result in cache before returning
-        raise NotImplementedError("you need to implement this method")
+
+        name = self.cache.get(key=user_id)
+        if not name:
+            info = self.client.users_info(user=user_id)
+            name = info["user"]["name"]
+            self.cache.set(key=user_id, value=name)
+
+        return name
 
     def resolve_channel(self, channel_id: str) -> str:
         """resolve a channel id to a human-readable name.
@@ -44,9 +48,14 @@ class SlackResolver:
         returns:
             channel name (without the # prefix)
         """
-        # todo: implement channel resolution
-        # hint: check cache first, then call client.conversations_info() if needed
-        raise NotImplementedError("you need to implement this method")
+
+        name = self.cache.get(key=channel_id)
+        if not name:
+            info = self.client.conversations_info(channel=channel_id)
+            name = info["channel"]["name"]
+            self.cache.set(key=channel_id, value=name)
+
+        return name
 
     def format_timestamp(self, ts: str) -> str:
         """format a slack timestamp to a human-readable datetime string.
@@ -57,7 +66,4 @@ class SlackResolver:
         returns:
             formatted datetime string
         """
-        # todo: implement timestamp formatting
-        # hint: slack timestamps are unix timestamps with microseconds
-        # convert to datetime and format as needed
-        raise NotImplementedError("you need to implement this method")
+        return datetime.fromtimestamp(float(ts)).isoformat()
