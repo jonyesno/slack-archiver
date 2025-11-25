@@ -4,6 +4,7 @@ import os
 
 from dotenv import load_dotenv
 from slack_bolt import App
+from slack_bolt.adapter.socket_mode import SocketModeHandler
 from slack_sdk import WebClient
 
 from slack_archiver.events.receiver import EventReceiver
@@ -18,36 +19,37 @@ def main() -> None:
     # load environment variables from .env file
     load_dotenv()
 
-    # todo: get configuration from environment variables
-    # hint: use os.getenv() to read SLACK_BOT_TOKEN, SLACK_APP_TOKEN, etc.
-    # see .env.example for available variables
+    # get configuration from environment
+    bot_token = os.getenv("SLACK_BOT_TOKEN")
+    app_token = os.getenv("SLACK_APP_TOKEN")
+    filter_contains = os.getenv("FILTER_CONTAINS", "!archive")
+    cache_ttl = int(os.getenv("CACHE_TTL_SECONDS", "3600"))
+    cache_max = int(os.getenv("CACHE_MAX_SIZE", "1000"))
 
-    # todo: create slack bolt app
-    # hint: app = App(token=..., signing_secret=...)
+    # validate required tokens
+    if not bot_token:
+        raise ValueError("SLACK_BOT_TOKEN environment variable is required")
+    if not app_token:
+        raise ValueError("SLACK_APP_TOKEN environment variable is required")
 
-    # todo: create web client for api calls
-    # hint: client = WebClient(token=...)
+    # create slack app and client
+    app = App(token=bot_token)
+    client = WebClient(token=bot_token)  # Use BOT token, not APP token!
+    cache = Cache(ttl_seconds=cache_ttl, max_size=cache_max)
 
-    # todo: create cache instance
-    # hint: cache = Cache(ttl_seconds=..., max_size=...)
+    # create components
+    resolver = SlackResolver(client=client, cache=cache)
+    filter = MessageFilter(contains=filter_contains)
+    outputs = [TextOutput()]
 
-    # todo: create resolver
-    # hint: resolver = SlackResolver(client=client, cache=cache)
+    # create event receiver
+    receiver = EventReceiver(app=app, message_filter=filter, resolver=resolver, outputs=outputs)
 
-    # todo: create message filter
-    # hint: filter = MessageFilter(contains=...)
-
-    # todo: create output handlers
-    # hint: outputs = [TextOutput()]
-
-    # todo: create event receiver
-    # hint: receiver = EventReceiver(app=app, message_filter=filter, ...)
-
-    # todo: start the app
-    # hint: receiver.start(port=...)
+    # start socket mode handler
+    handler = SocketModeHandler(app, app_token)
 
     print("slack archiver is starting...")
-    raise NotImplementedError("you need to implement the main function")
+    handler.start()
 
 
 if __name__ == "__main__":
