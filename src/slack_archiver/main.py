@@ -9,6 +9,7 @@ from slack_sdk import WebClient
 
 from slack_archiver.events.receiver import EventReceiver
 from slack_archiver.filters.message_filter import MessageFilter
+from slack_archiver.outputs.gmail_output import GmailOutput
 from slack_archiver.outputs.text_output import TextOutput
 from slack_archiver.resolvers.cache import Cache
 from slack_archiver.resolvers.slack_resolver import SlackResolver
@@ -26,6 +27,9 @@ def main() -> None:
     cache_ttl = int(os.getenv("CACHE_TTL_SECONDS", "3600"))
     cache_max = int(os.getenv("CACHE_MAX_SIZE", "1000"))
 
+    gmail_recipient=os.getenv("GMAIL_RECIPIENT")
+    gmail_credentials_file=os.getenv("GMAIL_CREDENTIALS_FILE")
+
     # validate required tokens
     if not bot_token:
         raise ValueError("SLACK_BOT_TOKEN environment variable is required")
@@ -41,6 +45,8 @@ def main() -> None:
     resolver = SlackResolver(client=client, cache=cache)
     filter = MessageFilter(contains=filter_contains)
     outputs = [TextOutput()]
+    if gmail_recipient:
+        outputs.append(GmailOutput(recipient_email=gmail_recipient,credentials_file=gmail_credentials_file))
 
     # create event receiver
     receiver = EventReceiver(app=app, message_filter=filter, resolver=resolver, outputs=outputs)
