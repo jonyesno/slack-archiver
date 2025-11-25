@@ -14,7 +14,6 @@ from slack_archiver.outputs.text_output import TextOutput
 from slack_archiver.resolvers.cache import Cache
 from slack_archiver.resolvers.slack_resolver import SlackResolver
 
-
 import logging
 
 def configure_logging() -> None:
@@ -45,6 +44,7 @@ def main() -> None:
     cache_max = int(os.getenv("CACHE_MAX_SIZE", "1000"))
 
     gmail_recipient=os.getenv("GMAIL_RECIPIENT")
+    gmail_sender=os.getenv("GMAIL_SENDER")
     gmail_credentials_file=os.getenv("GMAIL_CREDENTIALS_FILE")
 
     # validate required tokens
@@ -63,7 +63,7 @@ def main() -> None:
     filter = MessageFilter(contains=filter_contains)
     outputs = [TextOutput()]
     if gmail_recipient:
-        outputs.append(GmailOutput(recipient_email=gmail_recipient,credentials_file=gmail_credentials_file))
+        outputs.append(GmailOutput(recipient_email=gmail_recipient,sender_email=gmail_sender,credentials_file=gmail_credentials_file))
 
     # create event receiver
     receiver = EventReceiver(app=app, message_filter=filter, resolver=resolver, outputs=outputs)

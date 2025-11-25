@@ -23,7 +23,7 @@ class GmailOutput(OutputHandler):
     """outputs processed messages via gmail api with oauth authentication."""
 
     def __init__(
-        self, recipient_email: str, credentials_file: str = "credentials.json"
+        self, recipient_email: str, sender_email: str, credentials_file: str = "credentials.json"
     ) -> None:
         """initialize the gmail output handler.
 
@@ -32,6 +32,7 @@ class GmailOutput(OutputHandler):
             credentials_file: path to oauth credentials json file
         """
         self.recipient_email = recipient_email
+        self.sender_email = sender_email
         self.credentials_file = credentials_file
         self.creds = self._get_credentials()
 
@@ -78,7 +79,7 @@ class GmailOutput(OutputHandler):
         summary = message.text.split("\n")[0]
 
         msg = MIMEMultipart()
-        msg["From"] = "me"  # gmail uses authenticated user
+        msg["From"] = self.sender_email
         msg["To"] = self.recipient_email
         msg["Subject"] = f"[#{message.channel_name}] {message.user_name}: {summary}"
 

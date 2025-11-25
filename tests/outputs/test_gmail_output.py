@@ -18,7 +18,7 @@ class TestGmailOutput:
         # mock credentials to avoid oauth
         mock_get_creds.return_value = Mock()
 
-        output = GmailOutput(recipient_email="test@example.com")
+        output = GmailOutput(recipient_email="test@example.com", sender_email="test@example.com")
 
         message = ProcessedMessage(
             timestamp="2024-11-24T10:30:00",
@@ -37,7 +37,7 @@ class TestGmailOutput:
         """test email subject with single line message."""
         mock_get_creds.return_value = Mock()
 
-        output = GmailOutput(recipient_email="test@example.com")
+        output = GmailOutput(recipient_email="test@example.com", sender_email="test@example.com")
 
         message = ProcessedMessage(
             timestamp="2024-11-24T10:30:00",
@@ -55,7 +55,7 @@ class TestGmailOutput:
         """test email headers are set correctly."""
         mock_get_creds.return_value = Mock()
 
-        output = GmailOutput(recipient_email="recipient@example.com")
+        output = GmailOutput(recipient_email="recipient@example.com", sender_email="sender@example.com")
 
         message = ProcessedMessage(
             timestamp="2024-11-24T10:30:00",
@@ -66,7 +66,7 @@ class TestGmailOutput:
 
         email = output._build_email(message)
 
-        assert email["From"] == "me"
+        assert email["From"] == "sender@example.com"
         assert email["To"] == "recipient@example.com"
 
     @patch("slack_archiver.outputs.gmail_output.GmailOutput._get_credentials")
@@ -76,7 +76,7 @@ class TestGmailOutput:
         """test email body contains all message details."""
         mock_get_creds.return_value = Mock()
 
-        output = GmailOutput(recipient_email="test@example.com")
+        output = GmailOutput(recipient_email="test@example.com", sender_email="test@example.com")
 
         message = ProcessedMessage(
             timestamp="2024-11-24T10:30:00",
@@ -96,23 +96,24 @@ class TestGmailOutput:
         assert "2024-11-24T10:30:00" in body
         assert "Important message" in body
 
-    @patch("slack_archiver.outputs.gmail_output.smtplib.SMTP_SSL")
+    @patch("slack_archiver.outputs.gmail_output.build")
     @patch("slack_archiver.outputs.gmail_output.GmailOutput._get_credentials")
-    def test_send_calls_smtp_methods(
-        self, mock_get_creds: Mock, mock_smtp_class: Mock
+    def test_send_calls_gmail_api(
+        self, mock_get_creds: Mock, mock_build: Mock
     ) -> None:
-        """test that send() calls smtp login and send_message."""
+        """test that send() calls gmail api."""
         # mock credentials
         mock_creds = Mock()
-        mock_creds.client_id = "test-client-id"
-        mock_creds.token = "test-token"
         mock_get_creds.return_value = mock_creds
 
-        # mock smtp connection
-        mock_smtp = MagicMock()
-        mock_smtp_class.return_value.__enter__.return_value = mock_smtp
+        # mock gmail api service
+        mock_service = MagicMock()
+        mock_build.return_value = mock_service
 
-        output = GmailOutput(recipient_email="test@example.com")
+        output = GmailOutput(
+            recipient_email="recipient@example.com",
+            sender_email="sender@example.com"
+        )
 
         message = ProcessedMessage(
             timestamp="2024-11-24T10:30:00",
@@ -123,32 +124,33 @@ class TestGmailOutput:
 
         output.send(message)
 
-        # verify smtp was called correctly
-        mock_smtp_class.assert_called_once_with("smtp.gmail.com", 465)
-        mock_smtp.login.assert_called_once_with("test-client-id", "test-token")
-        mock_smtp.send_message.assert_called_once()
+        # verify gmail api was called correctly
+        mock_build.assert_called_once_with('gmail', 'v1', credentials=mock_creds)
+        mock_service.users().messages().send.assert_called_once()
+        mock_service.users().messages().send().execute.assert_called_once()
 
-        # verify the message passed to send_message has correct recipient
-        sent_msg = mock_smtp.send_message.call_args[0][0]
-        assert sent_msg["To"] == "test@example.com"
-
-    @patch("slack_archiver.outputs.gmail_output.smtplib.SMTP_SSL")
+    @patch("slack_archiver.outputs.gmail_output.build")
+    @patch("slack_archiver.outputs.gmail_output.base64.urlsafe_b64encode")
     @patch("slack_archiver.outputs.gmail_output.GmailOutput._get_credentials")
     def test_send_uses_built_message(
-        self, mock_get_creds: Mock, mock_smtp_class: Mock
+        self, mock_get_creds: Mock, mock_b64encode: Mock, mock_build: Mock
     ) -> None:
         """test that send() uses the message built by _build_email."""
         # mock credentials
         mock_creds = Mock()
-        mock_creds.client_id = "test-client-id"
-        mock_creds.token = "test-token"
         mock_get_creds.return_value = mock_creds
 
-        # mock smtp connection
-        mock_smtp = MagicMock()
-        mock_smtp_class.return_value.__enter__.return_value = mock_smtp
+        # mock base64 encoding
+        mock_b64encode.return_value.decode.return_value = "encoded_message"
 
-        output = GmailOutput(recipient_email="test@example.com")
+        # mock gmail api service
+        mock_service = MagicMock()
+        mock_build.return_value = mock_service
+
+        output = GmailOutput(
+            recipient_email="recipient@example.com",
+            sender_email="sender@example.com"
+        )
 
         message = ProcessedMessage(
             timestamp="2024-11-24T10:30:00",
@@ -159,10 +161,9 @@ class TestGmailOutput:
 
         output.send(message)
 
-        # get the sent message
-        sent_msg = mock_smtp.send_message.call_args[0][0]
+        # verify the message was encoded and sent
+        mock_b64encode.assert_called_once()
 
-        # verify it has the expected subject format
-        assert sent_msg["Subject"] == "[#general] the boss: Hey important message"
-        assert sent_msg["From"] == "me"
-        assert sent_msg["To"] == "test@example.com"
+        # verify send was called with the encoded message
+        call_kwargs = mock_service.users().messages().send.call_args[1]
+        assert call_kwargs['body'] == {'raw': 'encoded_message'}
