@@ -15,4 +15,4 @@ class TextOutput(OutputHandler):
             message: processed message dictionary
         """
 
-        print(f"[{message['channel_name']}] #{message['user_name']}" + "\n" + f"#{message['timestamp']}" + "\n" + f"{message['text']}")
+        print(f"[{message.channel_name}] #{message.user_name}" + "\n" + f"{message.timestamp}" + "\n" + f"{message.text}")
