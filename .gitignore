@@ -42,6 +42,10 @@ htmlcov/
 # environment variables
 .env
 
+# gmail oauth credentials
+token.json
+credentials.json
+
 # mypy
 .mypy_cache/
 .dmypy.json
