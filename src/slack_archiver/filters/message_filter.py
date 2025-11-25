@@ -2,7 +2,6 @@
 
 from typing import Any
 
-
 class MessageFilter:
     """filters slack messages based on configurable conditions."""
 

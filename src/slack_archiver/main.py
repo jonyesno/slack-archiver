@@ -15,10 +15,27 @@ from slack_archiver.resolvers.cache import Cache
 from slack_archiver.resolvers.slack_resolver import SlackResolver
 
 
+import logging
+
+def configure_logging() -> None:
+    app_level = os.getenv("LOG_LEVEL", "INFO").upper()
+
+    # set root logger to INFO to avoid noisy third-party logs
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+        datefmt='%Y-%m-%d %H:%M:%S'
+    )
+
+    logging.getLogger("slack_archiver").setLevel(getattr(logging, app_level))
+
 def main() -> None:
     """initialize and start the slack archiver."""
-    # load environment variables from .env file
+    # load environment variables from .env file first
     load_dotenv()
+
+    configure_logging()
+    logger = logging.getLogger(__name__)
 
     # get configuration from environment
     bot_token = os.getenv("SLACK_BOT_TOKEN")
@@ -54,7 +71,7 @@ def main() -> None:
     # start socket mode handler
     handler = SocketModeHandler(app, app_token)
 
-    print("slack archiver is starting...")
+    logger.info("starting")
     handler.start()
 
 

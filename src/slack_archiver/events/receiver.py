@@ -9,6 +9,9 @@ from slack_archiver.outputs.base import OutputHandler
 from slack_archiver.resolvers.slack_resolver import SlackResolver
 from slack_archiver.models import ProcessedMessage
 
+import logging
+logger = logging.getLogger(__name__)
+
 class EventReceiver:
     """receives and processes slack events."""
 
@@ -53,6 +56,13 @@ class EventReceiver:
         user_name = self.resolver.resolve_user(event['user'])
         channel_name = self.resolver.resolve_channel(event['channel'])
         timestamp = self.resolver.format_timestamp(event['ts'])
+
+        logger.debug(f"received message from {user_name}")
+        if not self.message_filter.should_process(event):
+            logger.debug("message failed filter")
+            return
+
+        logger.debug("message passed filter")
 
         processed = ProcessedMessage(
             timestamp=timestamp,

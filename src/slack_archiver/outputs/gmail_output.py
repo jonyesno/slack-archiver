@@ -13,9 +13,11 @@ from googleapiclient.discovery import build
 from slack_archiver.models import ProcessedMessage
 from slack_archiver.outputs.base import OutputHandler
 
+import logging
+logger = logging.getLogger(__name__)
+
 # if modifying these scopes, delete token.json
 SCOPES = ["https://www.googleapis.com/auth/gmail.send"]
-
 
 class GmailOutput(OutputHandler):
     """outputs processed messages via gmail api with oauth authentication."""
@@ -110,3 +112,5 @@ Message:
 
         # send the message
         service.users().messages().send(userId='me', body=body).execute()
+
+        logger.debug("sent mail")
