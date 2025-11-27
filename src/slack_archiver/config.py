@@ -2,7 +2,7 @@ import logging
 import yaml
 
 from pathlib import Path
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from typing import Literal
 
 
@@ -19,6 +19,21 @@ class FilterConfig(BaseModel):
     type: Literal["channel", "contains"]
     text: str | None = None
     channels: list[str] | None = None
+
+    @model_validator(mode='after')
+    def validate_filter_fields(self) -> 'FilterConfig':
+        """validate that filter has required fields based on type."""
+        # channel filter must have non-empty channels list
+        if self.type == "channel":
+            if not self.channels or len(self.channels) == 0:
+                raise ValueError("channel filter must specify at least one channel")
+
+        # contains filter must have text
+        if self.type == "contains":
+            if not self.text:
+                raise ValueError("contains filter must specify text to match")
+
+        return self
 
 
 class CacheConfig(BaseModel):

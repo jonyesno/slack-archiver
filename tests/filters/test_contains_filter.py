@@ -39,7 +39,21 @@ def test_contains_case_insensitive() -> None:
     assert result is True
 
 def test_contains_string_in_specific_channel() -> None:
-    ...
+    filter = ContainsFilter(contains="urgent", channels=["support"])
+    message = ProcessedMessage(
+        text="urgent issue",
+        user_name="bob",
+        channel_name="support",  # in allowed channels
+        timestamp=datetime.datetime.now().isoformat()
+    )
+    assert filter.should_process(message) is True
 
 def test_contains_string_not_in_specific_channel() -> None:
-    ...
+    filter = ContainsFilter(contains="urgent", channels=["support"])
+    message = ProcessedMessage(
+        text="urgent issue",
+        user_name="bob",
+        channel_name="general",  # NOT in allowed channels
+        timestamp=datetime.datetime.now().isoformat()
+    )
+    assert filter.should_process(message) is False

@@ -6,7 +6,7 @@ from slack_sdk import WebClient
 
 from slack_archiver.config import load_config
 from slack_archiver.events.receiver import EventReceiver
-from slack_archiver.filters.factory import Factory
+from slack_archiver.filters.factory import create_composite_filter
 from slack_archiver.outputs.gmail_output import GmailOutput
 from slack_archiver.outputs.text_output import TextOutput
 from slack_archiver.resolvers.cache import Cache
@@ -42,7 +42,7 @@ def main() -> None:
     cache = Cache(ttl_seconds=cache_ttl, max_size=cache_max)
 
     resolver = SlackResolver(client=client, cache=cache)
-    filter = Factory().create_composite_filter(configs=config.filters)
+    filter = create_composite_filter(configs=config.filters)
 
     outputs = []
     for output in config.outputs:
@@ -51,7 +51,7 @@ def main() -> None:
                 outputs.append(TextOutput())
             case "gmail":
                 outputs.append(GmailOutput(recipient_email=output.recipient,sender_email=output.sender,credentials_file=output.credentials_file))
-            case "_":
+            case _:
                 raise ValueError(f"unknown output type: {output.type}")
 
     _ = EventReceiver(app=app, message_filter=filter, resolver=resolver, outputs=outputs)

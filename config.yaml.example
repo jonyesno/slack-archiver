@@ -37,3 +37,6 @@ outputs:
     recipient: recipient@example.com
     sender: sender@example.com
     credentials_file: credentials.json
+
+# logging level (DEBUG, INFO, WARNING, ERROR, CRITICAL)
+log_level: INFO

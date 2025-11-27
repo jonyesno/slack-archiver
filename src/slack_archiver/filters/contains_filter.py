@@ -3,6 +3,7 @@ from slack_archiver.models import ProcessedMessage
 
 
 class ContainsFilter(MessageFilter):
+    """filter messages by text content, optionally restricted to specific channels."""
 
     def __init__(self, contains: str, channels: list[str] | None = None) -> None:
         self.channels = channels

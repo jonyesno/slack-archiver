@@ -3,12 +3,10 @@ from slack_archiver.models import ProcessedMessage
 
 
 class ChannelFilter(MessageFilter):
+    """filter messages by channel name."""
 
     def __init__(self, channels: list[str]) -> None:
-        if not channels:
-            raise ValueError("contains parameter must not be empty string")
-
-        self.channels = channels
+        self.channels = set(channels)
 
     def should_process(self, message: ProcessedMessage) -> bool:
 
