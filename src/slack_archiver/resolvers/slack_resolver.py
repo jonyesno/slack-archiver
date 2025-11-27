@@ -1,7 +1,6 @@
 """resolve slack ids to human-readable names."""
 
 from datetime import datetime
-from typing import Optional
 
 from slack_sdk import WebClient
 

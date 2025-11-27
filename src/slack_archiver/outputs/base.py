@@ -1,8 +1,8 @@
 """abstract base class for output handlers."""
 
 from abc import ABC, abstractmethod
+
 from slack_archiver.models import ProcessedMessage
-from typing import Any
 
 
 class OutputHandler(ABC):

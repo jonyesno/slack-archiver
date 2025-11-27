@@ -1,6 +1,7 @@
 """gmail api output handler."""
 
 import base64
+import logging
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
@@ -13,7 +14,6 @@ from googleapiclient.discovery import build
 from slack_archiver.models import ProcessedMessage
 from slack_archiver.outputs.base import OutputHandler
 
-import logging
 logger = logging.getLogger(__name__)
 
 # if modifying these scopes, delete token.json

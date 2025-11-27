@@ -1,0 +1,39 @@
+# slack configuration
+slack:
+  bot_token: xoxb-your-bot-token
+  app_token: xapp-your-app-token
+
+# message filters (OR logic - message matches if ANY filter matches)
+filters:
+  # archive all messages from these channels
+  - type: channel
+    channels:
+      - general
+      - announcements
+
+  # archive messages containing this text (in any channel)
+  - type: contains
+    text: "!archive"
+
+  # archive messages containing text only in specific channels
+  - type: contains
+    text: "urgent"
+    channels:
+      - support
+      - incidents
+
+# cache configuration
+cache:
+  ttl_seconds: 3600
+  max_size: 1000
+
+# output handlers
+outputs:
+  # print to console
+  - type: text
+
+  # send via gmail
+  - type: gmail
+    recipient: recipient@example.com
+    sender: sender@example.com
+    credentials_file: credentials.json

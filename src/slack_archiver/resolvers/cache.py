@@ -1,7 +1,8 @@
 """simple caching mechanism for slack api responses."""
 
+from typing import Any
+
 from cachetools import TTLCache
-from typing import Any, Optional
 
 
 class Cache:
@@ -19,7 +20,7 @@ class Cache:
         self.cache = TTLCache(maxsize=max_size, ttl=ttl_seconds)
 
 
-    def get(self, key: str) -> Optional[Any]:
+    def get(self, key: str) -> Any | None:
         """retrieve a value from the cache.
 
         args:
@@ -40,4 +41,4 @@ class Cache:
         self.cache[key] = value
 
     def clear(self) -> None:
-        self.cache.clear
+        self.cache.clear()
