@@ -38,5 +38,19 @@ outputs:
     sender: sender@example.com
     credentials_file: credentials.json
 
+  # send via smtp
+  # to use STARTTLS, set `use_starttls` true and use port 587
+  # the default is to use SSL directly
+  # to use SSL, use port 465
+  # define SMTP_PASSWORD in environment
+  - type: smtp
+    recipient: recipient@example.com
+    sender: sender@example.com
+    smtp_host: smtp.gmail.com
+    smtp_port: 587
+    smtp_username: your-username@gmail.com
+    smtp_password: ${SMTP_PASSWORD}
+    use_starttls: true
+
 # logging level (DEBUG, INFO, WARNING, ERROR, CRITICAL)
 log_level: INFO

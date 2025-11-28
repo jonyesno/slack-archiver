@@ -1,5 +1,7 @@
 import logging
 import yaml
+import os
+import re
 
 from pathlib import Path
 from pydantic import BaseModel, Field, model_validator
@@ -42,15 +44,34 @@ class CacheConfig(BaseModel):
     ttl_seconds: int = Field(default=3600, gt=0)
     max_size: int = Field(default=1000, gt=0)
 
-
 class OutputConfig(BaseModel):
     """output handler configuration."""
 
-    type: Literal["text", "gmail"]
+    type: Literal["text", "gmail", "smtp"]
     recipient: str | None = None
     sender: str | None = None
+    smtp_host: str | None = None
+    smtp_port: int | None = None
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    use_starttls: bool | None = False
     credentials_file: str | None = None
 
+    @model_validator(mode='after')
+    def validate_output_fields(self) -> 'OutputConfig':
+        if self.type == "gmail":
+            if not all([self.recipient, self.sender]):
+                raise ValueError("gmail output must specify recipient and sender addresses")
+        if self.type == "smtp":
+            if not all([
+                    self.recipient,
+                    self.sender,
+                    self.smtp_host,
+                    self.smtp_port,
+                    self.smtp_username,
+                    self.smtp_password]):
+                raise ValueError("smtp output must specify recipient and sender addresses along with smtp_{hostname,port,username,password}")
+        return self
 
 class Config(BaseModel):
     """root configuration."""
@@ -84,4 +105,24 @@ def load_config(config_file: str = "config.yaml") -> Config:
     with open(config_path) as f:
         data = yaml.safe_load(f)
 
+    # expand environment variables
+    data = _expand_env_vars(data)
+
     return Config(**data)
+
+def _expand_env_vars(data):
+    """expand env names in yaml to their values"""
+    if isinstance(data, dict):
+        return {k: _expand_env_vars(v) for k, v in data.items()}
+    elif isinstance(data, list):
+        return [_expand_env_vars(item) for item in data]
+    elif isinstance(data, str):
+        # replace ${ENV_VAR} if it exists, otherwise leave it as-is
+        return re.sub(
+            r'\$\{(\w+)\}',
+            lambda m: os.getenv(m.group(1), m.group(0)),
+            data
+        )
+    else:
+        return data
+

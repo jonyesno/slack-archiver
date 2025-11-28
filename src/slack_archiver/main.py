@@ -8,12 +8,13 @@ from slack_archiver.config import load_config
 from slack_archiver.events.receiver import EventReceiver
 from slack_archiver.filters.factory import create_composite_filter
 from slack_archiver.outputs.gmail_output import GmailOutput
+from slack_archiver.outputs.smtp_output import SmtpOutput
 from slack_archiver.outputs.text_output import TextOutput
 from slack_archiver.resolvers.cache import Cache
 from slack_archiver.resolvers.slack_resolver import SlackResolver
 
 
-def configure_logging(level:str) -> None:
+def configure_logging(level: str) -> None:
 
     # set root logger to INFO to enquiet noisy third-party logs
     logging.basicConfig(
@@ -50,7 +51,17 @@ def main() -> None:
             case "text":
                 outputs.append(TextOutput())
             case "gmail":
-                outputs.append(GmailOutput(recipient_email=output.recipient,sender_email=output.sender,credentials_file=output.credentials_file))
+                outputs.append(GmailOutput(recipient_email=output.recipient,
+                                           sender_email=output.sender,
+                                           credentials_file=output.credentials_file))
+            case "smtp":
+                outputs.append(SmtpOutput(recipient_email=output.recipient,
+                                          sender_email=output.sender,
+                                          smtp_host=output.smtp_host,
+                                          smtp_port=output.smtp_port,
+                                          smtp_username=output.smtp_username,
+                                          smtp_password=output.smtp_password,
+                                          use_starttls=output.use_starttls))
             case _:
                 raise ValueError(f"unknown output type: {output.type}")
 

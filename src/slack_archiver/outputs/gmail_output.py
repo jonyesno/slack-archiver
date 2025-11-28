@@ -1,5 +1,3 @@
-"""gmail api output handler."""
-
 import base64
 import logging
 from pathlib import Path
@@ -84,4 +82,4 @@ class GmailOutput(OutputHandler):
         # send the message
         service.users().messages().send(userId='me', body=body).execute()
 
-        logger.debug("sent mail")
+        logger.debug("sent gmail mail")
