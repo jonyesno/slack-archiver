@@ -16,6 +16,17 @@ class SmtpOutput(OutputHandler):
                  smtp_username: str,
                  smtp_password: str,
                  use_starttls: bool = False):
+        """initialize the smtp output handler.
+
+        args:
+            recipient_email: email address to send messages to
+            sender_email: email address to send messages from
+            smtp_host: smtp server hostname
+            smtp_port: smtp server port (typically 587 for starttls, 465 for ssl)
+            smtp_username: username for smtp authentication
+            smtp_password: password for smtp authentication
+            use_starttls: if true, use starttls (port 587); if false, use ssl (port 465)
+        """
         self.recipient_email = recipient_email
         self.sender_email = sender_email
         self.smtp_host = smtp_host
@@ -25,6 +36,14 @@ class SmtpOutput(OutputHandler):
         self.use_starttls = use_starttls
 
     def send(self, message: ProcessedMessage) -> None:
+        """send the message via smtp.
+
+        args:
+            message: processed message to send
+
+        raises:
+            Exception: if email sending fails
+        """
         msg = build_email(sender_email=self.sender_email, recipient_email=self.recipient_email, message=message)
 
         try:

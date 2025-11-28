@@ -15,7 +15,14 @@ from slack_archiver.resolvers.slack_resolver import SlackResolver
 
 
 def configure_logging(level: str) -> None:
+    """configure logging for the application.
 
+    sets root logger to INFO to quiet noisy third-party logs,
+    then sets slack_archiver logger to the specified level.
+
+    args:
+        level: log level name (DEBUG, INFO, WARNING, ERROR, CRITICAL)
+    """
     # set root logger to INFO to enquiet noisy third-party logs
     logging.basicConfig(
         level=logging.INFO,
@@ -26,7 +33,11 @@ def configure_logging(level: str) -> None:
     logging.getLogger("slack_archiver").setLevel(getattr(logging, level))
 
 def main() -> None:
+    """main entry point for the slack archiver application.
 
+    loads configuration, initializes components (slack client, cache, resolver,
+    filters, and outputs), registers event handlers, and starts the socket mode handler.
+    """
     config = load_config("config.yaml")
 
     configure_logging(level=config.log_level)

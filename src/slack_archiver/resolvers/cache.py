@@ -41,4 +41,5 @@ class Cache:
         self.cache[key] = value
 
     def clear(self) -> None:
+        """clear all entries from the cache."""
         self.cache.clear()

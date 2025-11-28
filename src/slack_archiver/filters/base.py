@@ -14,9 +14,12 @@ class MessageFilter(ABC):
 
     @abstractmethod
     def should_process(self, message: ProcessedMessage) -> bool:
-        """send a processed message to the output destination.
+        """determine if a message should be processed.
 
         args:
-            message: raw message event dictionary
+            message: processed message containing resolved user/channel names
+
+        returns:
+            true if the message matches the filter criteria
         """
         ...
