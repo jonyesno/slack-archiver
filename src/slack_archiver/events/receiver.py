@@ -8,6 +8,8 @@ from slack_archiver.outputs.base import OutputHandler
 from slack_archiver.resolvers.slack_resolver import SlackResolver
 
 import logging
+import json
+import pprint
 
 
 logger = logging.getLogger(__name__)
@@ -33,8 +35,17 @@ class EventReceiver:
         self.app.event("message")(self._handle_message)
 
     def _handle_message(self, event: dict[str, Any], say: Any) -> None:
-        if event["type"] != "message":
+
+        logger.debug(json.dumps(event, indent=4, sort_keys=True, ensure_ascii=False))
+
+        if event.get("type", "") != "message":
+            logger.debug("ignoring non-message event")
             return
+
+        if event.get("subtype", "") == "message_deleted":
+            logger.debug("ignoring message deleted event")
+            return
+
 
         user_name = self.resolver.resolve_user(event['user'])
         channel_name = self.resolver.resolve_channel(event['channel'])
