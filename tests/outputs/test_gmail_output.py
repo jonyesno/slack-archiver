@@ -7,6 +7,7 @@ import pytest
 
 from slack_archiver.models import ProcessedMessage
 from slack_archiver.outputs.gmail_output import GmailOutput
+from slack_archiver.outputs.email_builder import build_email
 
 
 class TestGmailOutput:
@@ -27,7 +28,7 @@ class TestGmailOutput:
             text="First line\nSecond line",
         )
 
-        email = output._build_email(message)
+        email = build_email(recipient_email="test@example.com", sender_email="test@example.com", message=message)
 
         # check subject contains channel, user, and first line
         assert email["Subject"] == "[#general] the boss: First line"
@@ -46,7 +47,7 @@ class TestGmailOutput:
             text="Single line message",
         )
 
-        email = output._build_email(message)
+        email = build_email(recipient_email="test@example.com", sender_email="test@example.com", message=message)
 
         assert email["Subject"] == "[#random] bob: Single line message"
 
@@ -64,7 +65,7 @@ class TestGmailOutput:
             text="Hey important message",
         )
 
-        email = output._build_email(message)
+        email = build_email(recipient_email="recipient@example.com", sender_email="sender@example.com", message=message)
 
         assert email["From"] == "sender@example.com"
         assert email["To"] == "recipient@example.com"
@@ -85,7 +86,7 @@ class TestGmailOutput:
             text="Important message",
         )
 
-        email = output._build_email(message)
+        email = build_email(recipient_email="test@example.com", sender_email="test@example.com", message=message)
 
         # get the body from the email
         body = email.get_payload()[0].get_payload()

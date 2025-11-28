@@ -2,8 +2,6 @@
 
 import base64
 import logging
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
 from pathlib import Path
 
 from google.auth.transport.requests import Request
@@ -13,6 +11,7 @@ from googleapiclient.discovery import build
 
 from slack_archiver.models import ProcessedMessage
 from slack_archiver.outputs.base import OutputHandler
+from slack_archiver.outputs.email_builder import build_email
 
 logger = logging.getLogger(__name__)
 
@@ -67,42 +66,13 @@ class GmailOutput(OutputHandler):
 
         return creds
 
-    def _build_email(self, message: ProcessedMessage) -> MIMEMultipart:
-        """build email message from processed slack message.
-
-        args:
-            message: processed slack message
-
-        returns:
-            constructed email message
-        """
-        summary = message.text.split("\n")[0]
-
-        msg = MIMEMultipart()
-        msg["From"] = self.sender_email
-        msg["To"] = self.recipient_email
-        msg["Subject"] = f"[#{message.channel_name}] {message.user_name}: {summary}"
-
-        # email body
-        body = f"""Archived from Slack:
-
-Channel: #{message.channel_name}
-User: {message.user_name}
-Time: {message.timestamp}
-
-Message:
-{message.text}
-"""
-        msg.attach(MIMEText(body, "plain"))
-        return msg
-
     def send(self, message: ProcessedMessage) -> None:
         """send the message via gmail api.
 
         args:
             message: processed message to send
         """
-        msg = self._build_email(message)
+        msg = build_email(sender_email=self.sender_email, recipient_email=self.recipient_email, message=message)
 
         # send via gmail api with oauth
         service = build('gmail', 'v1', credentials=self.creds)
