@@ -1,11 +1,11 @@
 import logging
-import yaml
 import os
 import re
-
 from pathlib import Path
-from pydantic import BaseModel, Field, model_validator
 from typing import Literal
+
+import yaml
+from pydantic import BaseModel, Field, model_validator
 
 
 class SlackConfig(BaseModel):
@@ -105,7 +105,6 @@ def load_config(config_file: str = "config.yaml") -> Config:
     with open(config_path) as f:
         data = yaml.safe_load(f)
 
-    # expand environment variables
     data = _expand_env_vars(data)
 
     return Config(**data)

@@ -1,13 +1,9 @@
 """tests for gmail output handler."""
 
-from email.mime.multipart import MIMEMultipart
 from unittest.mock import MagicMock, Mock, patch
-
-import pytest
 
 from slack_archiver.models import ProcessedMessage
 from slack_archiver.outputs.gmail_output import GmailOutput
-from slack_archiver.outputs.email_builder import build_email
 
 
 class TestGmailOutput:

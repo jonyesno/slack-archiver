@@ -2,11 +2,8 @@
 
 from unittest.mock import Mock
 
-import datetime
-import pytest
-
-from slack_archiver.resolvers.slack_resolver import SlackResolver
 from slack_archiver.resolvers.cache import Cache
+from slack_archiver.resolvers.slack_resolver import SlackResolver
 
 
 class TestSlackResolver:
@@ -49,8 +46,8 @@ class TestSlackResolver:
         cache    = Cache(ttl_seconds=3600, max_size=100)
         resolver = SlackResolver(client=mock_client, cache=cache)
 
-        result = resolver.resolve_user(user_id="U123456")
-        result = resolver.resolve_user(user_id="U123456")
+        _ = resolver.resolve_user(user_id="U123456")
+        _ = resolver.resolve_user(user_id="U123456")
 
         mock_client.users_info.assert_called_once_with(user="U123456")
 
@@ -74,7 +71,6 @@ class TestSlackResolver:
         mock_client.conversations_info.assert_called_once_with(channel="C123456")
 
     def test_format_timestamp(self) -> None:
-        cache    = Cache(ttl_seconds=3600, max_size=100)
         resolver = SlackResolver(Mock, Mock)
 
         result = resolver.format_timestamp("1234567890.123456")

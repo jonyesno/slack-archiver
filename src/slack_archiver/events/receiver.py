@@ -1,3 +1,5 @@
+import json
+import logging
 from typing import Any
 
 from slack_bolt import App
@@ -6,11 +8,6 @@ from slack_archiver.filters.base import MessageFilter
 from slack_archiver.models import ProcessedMessage
 from slack_archiver.outputs.base import OutputHandler
 from slack_archiver.resolvers.slack_resolver import SlackResolver
-
-import logging
-import json
-import pprint
-
 
 logger = logging.getLogger(__name__)
 

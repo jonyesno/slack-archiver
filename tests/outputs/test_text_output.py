@@ -1,10 +1,12 @@
 """tests for text output handler."""
 
 import datetime
+
 import pytest
 
 from slack_archiver.models import ProcessedMessage
 from slack_archiver.outputs.text_output import TextOutput
+
 
 def test_text_output_send(capsys: pytest.CaptureFixture) -> None:
     message = ProcessedMessage(

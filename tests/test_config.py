@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from slack_archiver.config import Config, FilterConfig, OutputConfig, _expand_env_vars, load_config
+from slack_archiver.config import FilterConfig, OutputConfig, _expand_env_vars, load_config
 
 
 class TestExpandEnvVars:

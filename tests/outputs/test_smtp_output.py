@@ -1,6 +1,5 @@
 """tests for smtp output handler."""
 
-import datetime
 from unittest.mock import MagicMock, Mock, patch
 
 import pytest

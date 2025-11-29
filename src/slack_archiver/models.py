@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 
+
 class ProcessedMessage(BaseModel):
     """a message that has been filtered and resolved."""
 

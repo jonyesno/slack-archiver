@@ -1,4 +1,3 @@
-import pytest
 
 from slack_archiver.resolvers.cache import Cache
 

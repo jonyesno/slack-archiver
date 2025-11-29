@@ -3,7 +3,6 @@ import datetime
 import pytest
 
 from slack_archiver.config import FilterConfig
-from slack_archiver.filters.base import MessageFilter
 from slack_archiver.filters.channel_filter import ChannelFilter
 from slack_archiver.filters.composite_filter import CompositeFilter
 from slack_archiver.filters.contains_filter import ContainsFilter

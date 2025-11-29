@@ -1,5 +1,5 @@
-from slack_archiver.outputs.email_builder import build_email
 from slack_archiver.models import ProcessedMessage
+from slack_archiver.outputs.email_builder import build_email
 
 
 class TestEmailBuilder:

@@ -1,5 +1,4 @@
 import datetime
-import pytest
 
 from slack_archiver.filters.contains_filter import ContainsFilter
 from slack_archiver.models import ProcessedMessage
