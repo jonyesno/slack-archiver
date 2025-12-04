@@ -12,9 +12,7 @@ A Slack archiver that:
 
 ```bash
 python3.11 -m venv venv
-source venv/bin/activate  # on linux/mac
-# or
-venv\Scripts\activate  # on windows
+source venv/bin/activate
 ```
 
 ### 2. Install Dependencies
@@ -28,12 +26,12 @@ This installs the package in editable mode with development dependencies.
 ### 3. Configure Environment
 
 ```bash
-cp .env.example .env
+cp config.yaml.example config.yaml
 ```
 
-Edit `.env` and add your Slack credentials:
+Edit `config.yaml` and add your Slack credentials:
 - Get tokens from https://api.slack.com/apps
-- Create a new app or use an existing one
+- Create a new app or use an existing one (see `slack-app-manifest.yaml`)
 - Install the app to your workspace
 - Copy the Bot Token, App Token, and Signing Secret
 
@@ -61,7 +59,7 @@ mypy src
 ### Project Structure
 
 ```
-slack-thing/
+slack-archiver/
 ├── src/slack_archiver/
 │   ├── events/          # slack events api handling
 │   ├── filters/         # message filtering logic
@@ -85,3 +83,11 @@ Your Slack archiver app needs these permissions:
 
 Enable Event Subscriptions and subscribe to:
 - `message.channels` - receive messages from channels
+
+## License
+
+Released under the MIT License, see `LICENSE`. Non-warranty in there too.
+
+## Author
+
+Jon Stuart, Zikomo Technology, 2025
