@@ -1,6 +1,7 @@
 import base64
 import logging
 from pathlib import Path
+from typing import cast
 
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
@@ -56,12 +57,13 @@ class GmailOutput(OutputHandler):
                 flow = InstalledAppFlow.from_client_secrets_file(
                     self.credentials_file, SCOPES
                 )
-                creds = flow.run_local_server(port=0)
+                creds = cast(Credentials, flow.run_local_server(port=0))
 
             # save credentials for next run
             with open(token_file, "w") as token:
                 token.write(creds.to_json())
 
+        assert creds is not None
         return creds
 
     def send(self, message: ProcessedMessage) -> None:

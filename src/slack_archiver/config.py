@@ -2,7 +2,7 @@ import logging
 import os
 import re
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, Field, model_validator
@@ -80,7 +80,7 @@ class Config(BaseModel):
     filters: list[FilterConfig]
     cache: CacheConfig
     outputs: list[OutputConfig]
-    log_level: Literal[*list(logging.getLevelNamesMapping())]
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
 
 
 
@@ -109,7 +109,7 @@ def load_config(config_file: str = "config.yaml") -> Config:
 
     return Config(**data)
 
-def _expand_env_vars(data):
+def _expand_env_vars(data: Any) -> Any:
     """expand env names in yaml to their values"""
     if isinstance(data, dict):
         return {k: _expand_env_vars(v) for k, v in data.items()}

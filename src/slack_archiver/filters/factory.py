@@ -5,7 +5,7 @@ from slack_archiver.filters.composite_filter import CompositeFilter
 from slack_archiver.filters.contains_filter import ContainsFilter
 
 
-def create_filter(config: FilterConfig):
+def create_filter(config: FilterConfig) -> MessageFilter:
     """create a filter instance from configuration.
 
     args:
@@ -19,8 +19,10 @@ def create_filter(config: FilterConfig):
     """
     match config.type:
         case "channel":
+            assert config.channels is not None
             return ChannelFilter(channels=config.channels)
         case "contains":
+            assert config.text is not None
             return ContainsFilter(contains=config.text, channels=config.channels)
         case _:
             raise ValueError(f"unknown filter type: {config.type}")

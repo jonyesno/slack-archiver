@@ -17,7 +17,7 @@ class Cache:
         """
         self.ttl_seconds = ttl_seconds
         self.max_size = max_size
-        self.cache = TTLCache(maxsize=max_size, ttl=ttl_seconds)
+        self.cache: TTLCache[str, Any] = TTLCache(maxsize=max_size, ttl=ttl_seconds)
 
 
     def get(self, key: str) -> Any | None:

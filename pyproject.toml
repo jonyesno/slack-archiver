@@ -25,6 +25,8 @@ dev = [
     "ruff>=0.1.0",
     "mypy>=1.7.0",
     "ruff-quickfix",
+    "types-PyYAML",
+    "types-cachetools",
 ]
 
 [build-system]
@@ -83,11 +85,11 @@ module = "slack_bolt.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "cachetools.*"
+module = "googleapiclient.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "googleapiclient.*"
+module = "google_auth_oauthlib.*"
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

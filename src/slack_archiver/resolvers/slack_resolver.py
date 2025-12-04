@@ -1,6 +1,7 @@
 """resolve slack ids to human-readable names."""
 
 from datetime import datetime
+from typing import cast
 
 from slack_sdk import WebClient
 
@@ -33,10 +34,10 @@ class SlackResolver:
         name = self.cache.get(key=user_id)
         if not name:
             info = self.client.users_info(user=user_id)
-            name = info["user"]["name"]
+            name = cast(str, info["user"]["name"])
             self.cache.set(key=user_id, value=name)
 
-        return name
+        return cast(str, name)
 
     def resolve_channel(self, channel_id: str) -> str:
         """resolve a channel id to a human-readable name.
@@ -51,10 +52,10 @@ class SlackResolver:
         name = self.cache.get(key=channel_id)
         if not name:
             info = self.client.conversations_info(channel=channel_id)
-            name = info["channel"]["name"]
+            name = cast(str, info["channel"]["name"])
             self.cache.set(key=channel_id, value=name)
 
-        return name
+        return cast(str, name)
 
     def format_timestamp(self, ts: str) -> str:
         """format a slack timestamp to a human-readable datetime string.

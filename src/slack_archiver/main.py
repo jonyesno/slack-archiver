@@ -7,6 +7,7 @@ from slack_sdk import WebClient
 from slack_archiver.config import load_config
 from slack_archiver.events.receiver import EventReceiver
 from slack_archiver.filters.factory import create_composite_filter
+from slack_archiver.outputs.base import OutputHandler
 from slack_archiver.outputs.gmail_output import GmailOutput
 from slack_archiver.outputs.smtp_output import SmtpOutput
 from slack_archiver.outputs.text_output import TextOutput
@@ -56,16 +57,26 @@ def main() -> None:
     resolver = SlackResolver(client=client, cache=cache)
     filter = create_composite_filter(configs=config.filters)
 
-    outputs = []
+    outputs: list[OutputHandler] = []
     for output in config.outputs:
         match output.type:
             case "text":
                 outputs.append(TextOutput())
             case "gmail":
+                assert output.recipient is not None
+                assert output.sender is not None
+                assert output.credentials_file is not None
                 outputs.append(GmailOutput(recipient_email=output.recipient,
                                            sender_email=output.sender,
                                            credentials_file=output.credentials_file))
             case "smtp":
+                assert output.recipient is not None
+                assert output.sender is not None
+                assert output.smtp_host is not None
+                assert output.smtp_port is not None
+                assert output.smtp_username is not None
+                assert output.smtp_password is not None
+                assert output.use_starttls is not None
                 outputs.append(SmtpOutput(recipient_email=output.recipient,
                                           sender_email=output.sender,
                                           smtp_host=output.smtp_host,
